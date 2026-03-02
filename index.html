@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Writing Classroom Exercise</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --text: #182033;
+      --question-block: #e8f1ff;
+      --excerpt-block: #eaf8ef;
+      --choices-block: #fff4e8;
+      --feedback-bg: #f5efff;
+      --feedback-border: #685d8f;
+      --ok: #1f5e34;
+      --retry: #7f1f2a;
+      --focus: #284cb3;
+      --panel-radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Verdana, Tahoma, "Trebuchet MS", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 26px;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 50px;
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 36px;
+      line-height: 1.25;
+    }
+
+    .progress {
+      font-weight: 700;
+      margin: 0 0 18px;
+      letter-spacing: 0.3px;
+    }
+
+    .card {
+      border-radius: var(--panel-radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .question-card {
+      background: var(--question-block);
+    }
+
+    .excerpt-card {
+      background: var(--excerpt-block);
+    }
+
+    .choices-card {
+      background: var(--choices-block);
+    }
+
+    .scenario p,
+    .excerpt p {
+      margin: 0 0 10px;
+      max-width: 36ch;
+    }
+
+    .scenario p:last-child,
+    .excerpt p:last-child {
+      margin-bottom: 0;
+    }
+
+    fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    legend {
+      margin-bottom: 16px;
+      font-size: 30px;
+      font-weight: 700;
+      max-width: 36ch;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: #ffffff;
+    }
+
+    .choice-row:focus-within {
+      border-color: var(--focus);
+      outline: 3px solid rgba(40, 76, 179, 0.22);
+    }
+
+    input[type="radio"] {
+      margin-top: 8px;
+      width: 28px;
+      height: 28px;
+      accent-color: #2a4fb7;
+      flex: 0 0 auto;
+    }
+
+    label {
+      cursor: pointer;
+      display: inline-block;
+      max-width: 34ch;
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    button {
+      font-size: 26px;
+      font-weight: 700;
+      padding: 14px 24px;
+      border-radius: 12px;
+      border: 2px solid #2b3354;
+      background: #ffffff;
+      color: #1a2040;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #f2f4ff;
+    }
+
+    button:focus {
+      outline: 4px solid rgba(40, 76, 179, 0.30);
+      outline-offset: 2px;
+    }
+
+    button[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      background: var(--feedback-bg);
+      border: 3px solid var(--feedback-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      min-height: 92px;
+    }
+
+    .feedback p {
+      margin: 0 0 10px;
+      max-width: 40ch;
+    }
+
+    .feedback p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .retry {
+      color: var(--retry);
+      font-weight: 700;
+    }
+
+    .detail-heading {
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .completion {
+      background: #e8f8f0;
+      border-radius: var(--panel-radius);
+      padding: 28px;
+    }
+
+    .completion p {
+      max-width: 34ch;
+    }
+
+    @media (max-width: 920px) {
+      body {
+        font-size: 22px;
+      }
+
+      h1 {
+        font-size: 42px;
+      }
+
+      h2 {
+        font-size: 32px;
+      }
+
+      legend,
+      button {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Email Writing Practice</h1>
+
+    <section id="quizScreen">
+      <p class="progress" id="progressText">Question 1 of 12</p>
+
+      <section class="card question-card" aria-labelledby="categoryTitle">
+        <h2 id="categoryTitle">Category</h2>
+        <p id="categoryText"></p>
+      </section>
+
+      <section class="card question-card" aria-labelledby="scenarioTitle">
+        <h2 id="scenarioTitle">Scenario</h2>
+        <div id="scenarioText" class="scenario"></div>
+      </section>
+
+      <section class="card excerpt-card" aria-labelledby="excerptTitle">
+        <h2 id="excerptTitle">Email Excerpt</h2>
+        <div id="excerptText" class="excerpt"></div>
+      </section>
+
+      <section class="card choices-card" aria-labelledby="questionTitle">
+        <h2 id="questionTitle">Question</h2>
+        <form id="quizForm">
+          <fieldset id="choicesFieldset">
+            <legend id="questionStem"></legend>
+            <div id="choicesContainer"></div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" id="confirmBtn">Confirm</button>
+            <button type="button" id="nextBtn" class="hidden">Next Question</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="feedback" id="feedbackBox" aria-live="polite" aria-atomic="true">
+        <p>Feedback appears here after you select an answer and confirm.</p>
+      </section>
+    </section>
+
+    <section id="completionScreen" class="completion hidden" aria-live="polite">
+      <h2>Exercise Complete</h2>
+      <p>You completed all questions in this set.</p>
+      <button type="button" id="restartBtn">Restart</button>
+    </section>
+  </main>
+
+  <script>
+    const questionBank = [
+      {
+        category: "Appropriate Subject Line",
+        scenario: [
+          "Maya Lopez works at StyleSpot.",
+          "She needs manager Tina Alvarez to approve a shift swap.",
+          "Maya works Saturday, March 14, 10:00 a.m. to 4:00 p.m.",
+          "Jordan Kim will take it if Maya works Sunday, March 15, 12:00 p.m. to 6:00 p.m."
+        ],
+        excerpt: [
+          "Hello Tina.",
+          "I need approval to <strong>swap my Saturday shift</strong> with Jordan Kim.",
+          "Please confirm by <strong>Thursday 12:00 p.m.</strong> so Jordan can finalize plans."
+        ],
+        stem: "Which subject line is the best choice?",
+        choices: {
+          A: "Question",
+          B: "Saturday Shift",
+          C: "Shift Swap Request for Saturday, March 14",
+          D: "Important"
+        },
+        correct: "C",
+        tryAgain: {
+          A: "This is too vague and does not name the request.",
+          B: "This gives a topic but does not state the needed action.",
+          D: "This sounds urgent but gives no actual detail."
+        },
+        detailed: {
+          correct: "C is best because it states the specific request and date clearly.",
+          A: "A is weaker because readers cannot tell what the email needs.",
+          B: "B is weaker because it mentions a day but not the action.",
+          D: "D is weaker because important alone is not informative."
+        }
+      },
+      {
+        category: "Appropriate Subject Line",
+        scenario: [
+          "Devin Parker works at Campus Corner Bookstore.",
+          "He checked his paycheck and noticed 4 hours are missing.",
+          "The missing time is from Friday, April 10.",
+          "He is emailing assistant manager Mr. Ruiz for a correction."
+        ],
+        excerpt: [
+          "Hello Mr. Ruiz.",
+          "My paycheck appears to be missing <strong>4 hours</strong> from <strong>Friday, April 10</strong>.",
+          "Please let me know what details you need to correct the timecard."
+        ],
+        stem: "Which subject line is the best choice?",
+        choices: {
+          A: "Hi",
+          B: "Missing 4 Hours on Friday, April 10",
+          C: "Help",
+          D: "About My Paycheck"
+        },
+        correct: "B",
+        tryAgain: {
+          A: "This is only a greeting and does not describe the issue.",
+          C: "This asks for help but hides the specific problem.",
+          D: "This is relevant but still too broad for quick action."
+        },
+        detailed: {
+          correct: "B is best because it names the exact issue and the date clearly.",
+          A: "A is weaker because it gives no useful context.",
+          C: "C is weaker because it is vague and not specific.",
+          D: "D is weaker because it does not state what changed or what is wrong."
+        }
+      },
+      {
+        category: "Appropriate Subject Line",
+        scenario: [
+          "Sofia Ramirez works at HomeGlow.",
+          "She is emailing customer Ms. Chen.",
+          "The order will arrive Friday, May 8 instead of Wednesday, May 6.",
+          "Sofia needs to communicate the date change clearly."
+        ],
+        excerpt: [
+          "Hello Ms. Chen.",
+          "Your order now arrives on <strong>Friday, May 8</strong> instead of Wednesday, May 6.",
+          "Thank you for your patience and please reply with any questions."
+        ],
+        stem: "Which subject line is the best choice?",
+        choices: {
+          A: "Delay",
+          B: "Update on Your Order. Arriving Friday, May 8",
+          C: "Friday",
+          D: "Important Notice"
+        },
+        correct: "B",
+        tryAgain: {
+          A: "This is too broad and does not include the new date.",
+          C: "This is unclear because it only names a day.",
+          D: "This sounds formal but still hides the actual update."
+        },
+        detailed: {
+          correct: "B is best because it states the topic and the updated delivery date.",
+          A: "A is weaker because it is vague and not actionable.",
+          C: "C is weaker because readers cannot tell what Friday means.",
+          D: "D is weaker because it does not specify the order change."
+        }
+      },
+      {
+        category: "Clear Direct Opening",
+        scenario: [
+          "Maya Lopez is writing to manager Tina Alvarez at StyleSpot.",
+          "She needs approval to swap her Saturday, March 14 shift with Jordan Kim.",
+          "The manager needs the request clearly in the first line."
+        ],
+        excerpt: [
+          "Hello Tina.",
+          "I am writing to <strong>request approval</strong> to swap my Saturday shift with Jordan Kim.",
+          "Please let me know by Thursday at 12:00 p.m."
+        ],
+        stem: "Which opening is the best?",
+        choices: {
+          A: "I hope your week is going well.",
+          B: "I know the store has been busy, but I wanted to ask about something.",
+          C: "I am writing to request approval to swap my Saturday, March 14 shift with Jordan Kim.",
+          D: "Sorry to bother you about this."
+        },
+        correct: "C",
+        tryAgain: {
+          A: "This is polite but delays the purpose.",
+          B: "This is indirect and does not state the request quickly.",
+          D: "This starts with apology instead of a clear request."
+        },
+        detailed: {
+          correct: "C is best because it gives the exact purpose in the first sentence.",
+          A: "A is weaker because the reader still does not know the request.",
+          B: "B is weaker because it stays vague too long.",
+          D: "D is weaker because it sounds uncertain and lacks details."
+        }
+      },
+      {
+        category: "Clear Direct Opening",
+        scenario: [
+          "Lena Torres works at FreshMart.",
+          "She is scheduled Tuesday, April 7, 12:00 p.m. to 6:00 p.m.",
+          "She has a required advising appointment.",
+          "She wants to start at 1:00 p.m. and stay until 7:00 p.m."
+        ],
+        excerpt: [
+          "Hello manager.",
+          "I am writing to ask to start my <strong>Tuesday, April 7</strong> shift at <strong>1:00 p.m.</strong>.",
+          "I can stay until 7:00 p.m. to make up the hour."
+        ],
+        stem: "Which opening is the best?",
+        choices: {
+          A: "I might be a little late on Tuesday.",
+          B: "I am writing to ask if I may start my Tuesday, April 7 shift at 1:00 p.m. instead of 12:00 p.m. because of a required advising appointment.",
+          C: "Things have been busy, and I need to talk about Tuesday.",
+          D: "I hope this is okay, but I have something going on."
+        },
+        correct: "B",
+        tryAgain: {
+          A: "This does not include enough details for scheduling decisions.",
+          C: "This is indirect and does not state the request.",
+          D: "This is vague and uncertain about what is needed."
+        },
+        detailed: {
+          correct: "B is best because it states request, date, time, and reason in one clear opening.",
+          A: "A is weaker because little late is not specific.",
+          C: "C is weaker because it signals an issue without clear action.",
+          D: "D is weaker because it avoids direct communication."
+        }
+      },
+      {
+        category: "Clear Direct Opening",
+        scenario: [
+          "Devin Parker from Campus Corner Bookstore emails Mr. Ruiz.",
+          "His paycheck appears to be missing 4 hours from Friday, April 10.",
+          "He needs to state the payroll issue directly."
+        ],
+        excerpt: [
+          "Hello Mr. Ruiz.",
+          "I am writing because my paycheck appears to be missing <strong>4 hours</strong> from <strong>Friday, April 10</strong>.",
+          "Please let me know if you need any details from me."
+        ],
+        stem: "Which opening is the best?",
+        choices: {
+          A: "Sorry to bother you, but my paycheck seems weird.",
+          B: "I had a quick question.",
+          C: "Last Friday was really busy.",
+          D: "I am writing because my paycheck appears to be missing 4 hours from Friday, April 10."
+        },
+        correct: "D",
+        tryAgain: {
+          A: "This sounds casual and does not state the issue clearly.",
+          B: "This is too vague for a payroll correction request.",
+          C: "This gives background before the main point."
+        },
+        detailed: {
+          correct: "D is best because it names the exact problem and date immediately.",
+          A: "A is weaker because weird is informal and unclear.",
+          B: "B is weaker because it hides the purpose.",
+          C: "C is weaker because readers still do not know the request."
+        }
+      },
+      {
+        category: "Clarity of the Message",
+        scenario: [
+          "Maya Lopez at StyleSpot needs shift swap approval.",
+          "She works Saturday, March 14, 10:00 a.m. to 4:00 p.m.",
+          "Jordan Kim can cover that shift if Maya works Sunday, March 15, 12:00 p.m. to 6:00 p.m."
+        ],
+        excerpt: [
+          "Hello Tina.",
+          "I am scheduled for <strong>Saturday, March 14, 10:00 a.m. to 4:00 p.m.</strong>.",
+          "Jordan Kim can cover if I work his <strong>Sunday, March 15, 12:00 p.m. to 6:00 p.m.</strong> shift."
+        ],
+        stem: "Which version is the clearest?",
+        choices: {
+          A: "I have school stuff on Saturday, so I need to change my shift. Jordan said it is okay.",
+          B: "I am scheduled on Saturday, March 14 from 10:00 a.m. to 4:00 p.m. Jordan Kim can work that shift if I may work his Sunday, March 15 shift from 12:00 p.m. to 6:00 p.m. instead.",
+          C: "Something came up, but maybe we can work something out.",
+          D: "Saturday does not work for me, but I can explain later."
+        },
+        correct: "B",
+        tryAgain: {
+          A: "This leaves out important date and time details.",
+          C: "This is too vague for a manager to decide quickly.",
+          D: "This withholds needed information."
+        },
+        detailed: {
+          correct: "B is best because it includes schedule facts, names, and the exact swap plan.",
+          A: "A is weaker because school stuff is vague and not complete.",
+          C: "C is weaker because it does not show a specific request.",
+          D: "D is weaker because it asks for approval without details."
+        }
+      },
+      {
+        category: "Clarity of the Message",
+        scenario: [
+          "Devin Parker is reporting a payroll issue at Campus Corner Bookstore.",
+          "He worked Friday, April 10 from 1:00 p.m. to 6:00 p.m.",
+          "The system shows only 1:00 p.m. to 2:00 p.m.",
+          "He needs one sentence with useful evidence."
+        ],
+        excerpt: [
+          "Hello Mr. Ruiz.",
+          "I worked <strong>1:00 p.m. to 6:00 p.m.</strong> on Friday, April 10.",
+          "The system currently shows only <strong>1:00 p.m. to 2:00 p.m.</strong>."
+        ],
+        stem: "Which sentence adds the most useful detail?",
+        choices: {
+          A: "Last Friday was very busy.",
+          B: "I stayed later and helped a lot.",
+          C: "I worked from 1:00 p.m. to 6:00 p.m., but the system shows only 1:00 p.m. to 2:00 p.m.",
+          D: "I was confused when I checked my paycheck."
+        },
+        correct: "C",
+        tryAgain: {
+          A: "This does not provide evidence the payroll team can verify.",
+          B: "This describes effort, not the recorded time error.",
+          D: "This gives a feeling, not useful data."
+        },
+        detailed: {
+          correct: "C is best because it compares hours worked and hours recorded in one precise line.",
+          A: "A is weaker because busy does not help correct the timecard.",
+          B: "B is weaker because helpful is not measurable payroll data.",
+          D: "D is weaker because confusion does not show the factual mismatch."
+        }
+      },
+      {
+        category: "Clarity of the Message",
+        scenario: [
+          "Lena Torres works at FreshMart.",
+          "She has a required advising appointment on Tuesday, April 7.",
+          "She wants to arrive at 1:00 p.m. instead of 12:00 p.m.",
+          "She can stay until 7:00 p.m."
+        ],
+        excerpt: [
+          "Hello manager.",
+          "I have a required advising appointment and need to arrive at <strong>1:00 p.m.</strong> on Tuesday, April 7.",
+          "I can stay until <strong>7:00 p.m.</strong> to make up the hour."
+        ],
+        stem: "Which version is the clearest?",
+        choices: {
+          A: "I might be late because of an appointment, but I can make it up later.",
+          B: "I need a change for Tuesday.",
+          C: "I have a required advising appointment and would like to arrive at 1:00 p.m. on Tuesday, April 7. I can stay until 7:00 p.m. to make up the missed hour.",
+          D: "Tuesday is difficult for me this week."
+        },
+        correct: "C",
+        tryAgain: {
+          A: "This is too general and does not include exact times.",
+          B: "This is too short and misses key details.",
+          D: "This names a problem but no workable request."
+        },
+        detailed: {
+          correct: "C is best because it includes reason, date, revised start time, and make up plan.",
+          A: "A is weaker because later is vague.",
+          B: "B is weaker because change for Tuesday is not clear enough.",
+          D: "D is weaker because difficult does not guide action."
+        }
+      },
+      {
+        category: "Appropriate Closing",
+        scenario: [
+          "Maya Lopez needs shift swap approval from Tina Alvarez.",
+          "Jordan Kim is waiting for confirmation.",
+          "Maya needs an answer by Thursday at 12:00 p.m."
+        ],
+        excerpt: [
+          "Hello Tina.",
+          "I am requesting approval for the shift swap with Jordan Kim.",
+          "Please let me know by <strong>Thursday at 12:00 p.m.</strong> so Jordan can confirm plans."
+        ],
+        stem: "Which closing is the best?",
+        choices: {
+          A: "Please let me know what you think.",
+          B: "Please approve this today.",
+          C: "Please let me know by Thursday at noon whether this shift swap is approved, since Jordan is waiting to confirm his plans.",
+          D: "Thanks."
+        },
+        correct: "C",
+        tryAgain: {
+          A: "This is polite but does not include a needed deadline.",
+          B: "This is too demanding for professional tone.",
+          D: "This is courteous but does not request next action."
+        },
+        detailed: {
+          correct: "C is best because it is polite, specific, and gives deadline plus reason.",
+          A: "A is weaker because what you think is not specific enough.",
+          B: "B is weaker because it pushes instead of requesting professionally.",
+          D: "D is weaker because it closes without guidance."
+        }
+      },
+      {
+        category: "Appropriate Closing",
+        scenario: [
+          "Devin Parker reported missing pay hours to Mr. Ruiz.",
+          "The missing entry is Friday, April 10.",
+          "He wants a correction and a clear next step."
+        ],
+        excerpt: [
+          "Hello Mr. Ruiz.",
+          "My paycheck appears to be missing 4 hours from Friday, April 10.",
+          "Please tell me if you need any other details to correct the record."
+        ],
+        stem: "Which closing is the best?",
+        choices: {
+          A: "Thanks for your time.",
+          B: "Please let me know if you need any other information from me to correct the timecard for Friday, April 10.",
+          C: "I hope you can fix this soon.",
+          D: "That is all."
+        },
+        correct: "B",
+        tryAgain: {
+          A: "This is polite but does not help move the task forward.",
+          C: "This can sound impatient and still lacks a clear next step.",
+          D: "This ends abruptly and offers no collaboration."
+        },
+        detailed: {
+          correct: "B is best because it stays professional and invites the needed follow up.",
+          A: "A is weaker because it has courtesy but no action.",
+          C: "C is weaker because soon is vague and can feel demanding.",
+          D: "D is weaker because it does not support resolution."
+        }
+      },
+      {
+        category: "Appropriate Closing",
+        scenario: [
+          "Sofia Ramirez emailed customer Ms. Chen about a delayed order.",
+          "The new arrival date is Friday, May 8.",
+          "She wants to keep a respectful customer tone."
+        ],
+        excerpt: [
+          "Hello Ms. Chen.",
+          "Your order will arrive on <strong>Friday, May 8</strong>.",
+          "Please reply with any questions and thank you for your patience."
+        ],
+        stem: "Which closing is the best?",
+        choices: {
+          A: "That is all.",
+          B: "Please reply if you have any questions. Thank you for your patience.",
+          C: "There is nothing else we can do.",
+          D: "Sorry again."
+        },
+        correct: "B",
+        tryAgain: {
+          A: "This sounds abrupt and not customer focused.",
+          C: "This sounds defensive and closes off support.",
+          D: "This is polite but too weak without helpful next steps."
+        },
+        detailed: {
+          correct: "B is best because it is polite, supportive, and invites follow up.",
+          A: "A is weaker because it can feel abrupt to customers.",
+          C: "C is weaker because it can damage trust and goodwill.",
+          D: "D is weaker because apology alone does not provide assistance."
+        }
+      }
+    ];
+
+    let currentIndex = 0;
+    let locked = false;
+
+    const progressText = document.getElementById("progressText");
+    const categoryText = document.getElementById("categoryText");
+    const scenarioText = document.getElementById("scenarioText");
+    const excerptText = document.getElementById("excerptText");
+    const questionStem = document.getElementById("questionStem");
+    const choicesContainer = document.getElementById("choicesContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const quizForm = document.getElementById("quizForm");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizScreen = document.getElementById("quizScreen");
+    const completionScreen = document.getElementById("completionScreen");
+    const restartBtn = document.getElementById("restartBtn");
+    const choicesFieldset = document.getElementById("choicesFieldset");
+
+    function renderQuestion() {
+      const q = questionBank[currentIndex];
+      locked = false;
+
+      progressText.textContent = `Question ${currentIndex + 1} of ${questionBank.length}`;
+      categoryText.textContent = q.category;
+      scenarioText.innerHTML = q.scenario.map(line => `<p>${line}</p>`).join("");
+      excerptText.innerHTML = q.excerpt.map(line => `<p>${line}</p>`).join("");
+      questionStem.textContent = q.stem;
+
+      const letters = ["A", "B", "C", "D"];
+      choicesContainer.innerHTML = letters.map(letter => {
+        const id = `q${currentIndex}_${letter}`;
+        return `
+          <div class="choice-row">
+            <input id="${id}" type="radio" name="answer" value="${letter}" />
+            <label for="${id}"><strong>${letter}.</strong> ${q.choices[letter]}</label>
+          </div>
+        `;
+      }).join("");
+
+      confirmBtn.disabled = false;
+      nextBtn.classList.add("hidden");
+      feedbackBox.innerHTML = "<p>Feedback appears here after you select an answer and confirm.</p>";
+
+      const firstOption = choicesContainer.querySelector('input[type="radio"]');
+      if (firstOption) firstOption.focus();
+    }
+
+    function selectedAnswer() {
+      const checked = quizForm.querySelector('input[name="answer"]:checked');
+      return checked ? checked.value : null;
+    }
+
+    function lockCurrentQuestion() {
+      locked = true;
+      quizForm.querySelectorAll('input[name="answer"]').forEach(input => {
+        input.disabled = true;
+      });
+      confirmBtn.disabled = true;
+      nextBtn.classList.remove("hidden");
+      nextBtn.focus();
+    }
+
+    function showTryAgain(oneSentence) {
+      feedbackBox.innerHTML = `
+        <p class="retry">Try again.</p>
+        <p>${oneSentence}</p>
+      `;
+    }
+
+    function showDetailed(q) {
+      feedbackBox.innerHTML = `
+        <p class="ok">Correct.</p>
+        <p class="detail-heading">Why the correct option is correct</p>
+        <p>${q.detailed.correct}</p>
+        <p class="detail-heading">Why each incorrect option is weaker</p>
+        <p><strong>A.</strong> ${q.detailed.A}</p>
+        <p><strong>B.</strong> ${q.detailed.B}</p>
+        <p><strong>C.</strong> ${q.detailed.C}</p>
+        <p><strong>D.</strong> ${q.detailed.D}</p>
+      `;
+    }
+
+    quizForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+      if (locked) return;
+
+      const q = questionBank[currentIndex];
+      const picked = selectedAnswer();
+
+      if (!picked) {
+        showTryAgain("Please select one option before you confirm.");
+        return;
+      }
+
+      if (picked === q.correct) {
+        showDetailed(q);
+        lockCurrentQuestion();
+      } else {
+        showTryAgain(q.tryAgain[picked] || "That option is weaker for this scenario.");
+      }
+    });
+
+    choicesFieldset.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" && !locked) {
+        event.preventDefault();
+        confirmBtn.click();
+      }
+    });
+
+    nextBtn.addEventListener("click", function() {
+      currentIndex += 1;
+
+      if (currentIndex >= questionBank.length) {
+        quizScreen.classList.add("hidden");
+        completionScreen.classList.remove("hidden");
+      } else {
+        renderQuestion();
+      }
+    });
+
+    restartBtn.addEventListener("click", function() {
+      currentIndex = 0;
+      completionScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
